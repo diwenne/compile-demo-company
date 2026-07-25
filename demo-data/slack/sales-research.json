@@ -1,0 +1,13 @@
+{
+  "channel": "sales-research",
+  "topic": "Target account discovery prep",
+  "messages": [
+    {
+      "author": "Jordan Lee",
+      "role": "Customer Success",
+      "timestamp": "2026-07-23T11:03:00-07:00",
+      "text": "We have an introductory call with the target account next week. We know they are hiring for data infrastructure roles, but we need a better view of current company priorities before the meeting."
+    }
+  ]
+}
+

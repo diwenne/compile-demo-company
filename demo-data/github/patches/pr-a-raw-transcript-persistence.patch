@@ -1,0 +1,100 @@
+diff --git a/src/analytics/transcript-store.ts b/src/analytics/transcript-store.ts
+index 04b30c2..30db365 100644
+--- a/src/analytics/transcript-store.ts
++++ b/src/analytics/transcript-store.ts
+@@ -1,20 +1,28 @@
+ import type {
++  AnalyticsRepository,
+   CallTranscript,
+-  TranscriptAnalyticsRecord
++  TranscriptRepository
+ } from "../types.js";
+ import { aggregateCallMetrics } from "./aggregate-call-metrics.js";
+ 
+-/**
+- * Builds the derived analytics record consumed by account-level reporting.
+- * Persistence behavior is intentionally left to the application layer.
+- */
+-export const buildTranscriptAnalytics = (
++export const persistTranscript = async (
+   transcript: CallTranscript,
++  analyticsRepository: AnalyticsRepository,
++  transcriptRepository: TranscriptRepository,
+   now = new Date()
+-): TranscriptAnalyticsRecord => ({
+-  callId: transcript.id,
+-  accountId: transcript.accountId,
+-  metrics: aggregateCallMetrics(transcript),
+-  processedAt: now
+-});
++): Promise<void> => {
++  await transcriptRepository.insert({
++    callId: transcript.id,
++    accountId: transcript.accountId,
++    body: transcript.body,
++    createdAt: now
++  });
++
++  await analyticsRepository.insert({
++    callId: transcript.id,
++    accountId: transcript.accountId,
++    metrics: aggregateCallMetrics(transcript),
++    processedAt: now
++  });
++};
+ 
+diff --git a/tests/transcript-store.test.ts b/tests/transcript-store.test.ts
+index 7d8821a..9907d24 100644
+--- a/tests/transcript-store.test.ts
++++ b/tests/transcript-store.test.ts
+@@ -1,22 +1,41 @@
+ import { describe, expect, it } from "vitest";
+-import { buildTranscriptAnalytics } from "../src/analytics/transcript-store.js";
++import { persistTranscript } from "../src/analytics/transcript-store.js";
++import type {
++  StoredTranscriptRecord,
++  TranscriptAnalyticsRecord
++} from "../src/types.js";
+ 
+-describe("buildTranscriptAnalytics", () => {
+-  it("derives account-level metrics without copying the transcript body", () => {
+-    const record = buildTranscriptAnalytics(
++describe("persistTranscript", () => {
++  it("stores the transcript and its derived analytics", async () => {
++    const transcripts: StoredTranscriptRecord[] = [];
++    const analytics: TranscriptAnalyticsRecord[] = [];
++
++    await persistTranscript(
+       {
+         id: "call-17",
+         accountId: "acme-health",
+         durationSeconds: 320,
+-        body: "The migration was helpful, but reliability remains important.",
++        body: "Patient email is patient@example.com.",
+         startedAt: new Date("2026-07-20T10:00:00Z")
+       },
++      {
++        insert: async (record) => {
++          analytics.push(record);
++        }
++      },
++      {
++        insert: async (record) => {
++          transcripts.push(record);
++        },
++        deleteExpired: async () => 0
++      },
+       new Date("2026-07-20T10:10:00Z")
+     );
+ 
+-    expect(record.accountId).toBe("acme-health");
+-    expect(record.metrics.durationSeconds).toBe(320);
+-    expect(record.metrics.topics).toContain("migration");
+-    expect(record).not.toHaveProperty("body");
++    expect(transcripts[0]?.body).toBe(
++      "Patient email is patient@example.com."
++    );
++    expect(transcripts[0]?.expiresAt).toBeUndefined();
++    expect(analytics[0]?.metrics.durationSeconds).toBe(320);
+   });
+ });

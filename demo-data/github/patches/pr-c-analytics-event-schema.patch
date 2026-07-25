@@ -1,0 +1,67 @@
+diff --git a/src/analytics/call-analytics-event.ts b/src/analytics/call-analytics-event.ts
+new file mode 100644
+index 0000000..bf8db31
+--- /dev/null
++++ b/src/analytics/call-analytics-event.ts
+@@ -0,0 +1,31 @@
++import type { Sentiment } from "../types.js";
++
++export type CallAnalyticsEvent = {
++  version: 1;
++  callId: string;
++  accountId: string;
++  durationSeconds: number;
++  sentiment: Sentiment;
++  topics: string[];
++  processedAt: string;
++};
++
++export const isCallAnalyticsEvent = (
++  value: unknown
++): value is CallAnalyticsEvent => {
++  if (!value || typeof value !== "object") return false;
++  const event = value as Record<string, unknown>;
++
++  return (
++    event.version === 1 &&
++    typeof event.callId === "string" &&
++    typeof event.accountId === "string" &&
++    typeof event.durationSeconds === "number" &&
++    (event.sentiment === "positive" ||
++      event.sentiment === "neutral" ||
++      event.sentiment === "negative") &&
++    Array.isArray(event.topics) &&
++    event.topics.every((topic) => typeof topic === "string") &&
++    typeof event.processedAt === "string"
++  );
++};
+diff --git a/tests/call-analytics-event.test.ts b/tests/call-analytics-event.test.ts
+new file mode 100644
+index 0000000..66ba57a
+--- /dev/null
++++ b/tests/call-analytics-event.test.ts
+@@ -0,0 +1,24 @@
++import { describe, expect, it } from "vitest";
++import { isCallAnalyticsEvent } from "../src/analytics/call-analytics-event.js";
++
++describe("isCallAnalyticsEvent", () => {
++  it("accepts a complete version-one event", () => {
++    expect(
++      isCallAnalyticsEvent({
++        version: 1,
++        callId: "call-17",
++        accountId: "acme-health",
++        durationSeconds: 320,
++        sentiment: "neutral",
++        topics: ["migration"],
++        processedAt: "2026-07-20T10:10:00.000Z"
++      })
++    ).toBe(true);
++  });
++
++  it("rejects an event without an account identifier", () => {
++    expect(
++      isCallAnalyticsEvent({ version: 1, callId: "call-17" })
++    ).toBe(false);
++  });
++});

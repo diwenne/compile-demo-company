@@ -1,0 +1,19 @@
+{
+  "channel": "customer-updates",
+  "topic": "Acme Health migration",
+  "messages": [
+    {
+      "author": "Jordan Lee",
+      "role": "Customer Success",
+      "timestamp": "2026-07-22T14:06:00-07:00",
+      "text": "Acme Health expected the migration on August 1. Their main concern is whether a rushed migration could cause missing call records."
+    },
+    {
+      "author": "Maya Chen",
+      "role": "Product",
+      "timestamp": "2026-07-22T14:19:00-07:00",
+      "text": "Migration testing needs two more weeks. The revised target is August 15, and the core analytics feature itself is complete."
+    }
+  ]
+}
+

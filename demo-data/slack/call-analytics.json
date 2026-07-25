@@ -1,0 +1,25 @@
+{
+  "channel": "call-analytics",
+  "topic": "Decisions for the first account analytics release",
+  "messages": [
+    {
+      "author": "Maya Chen",
+      "role": "Product",
+      "timestamp": "2026-07-21T09:14:00-07:00",
+      "text": "For the first release, we need account-level usage, duration, sentiment, and topic analytics. The product requirement does not require us to keep raw transcript bodies."
+    },
+    {
+      "author": "Priya Rao",
+      "role": "Security",
+      "timestamp": "2026-07-21T09:28:00-07:00",
+      "text": "PII must be redacted before any transcript data is persisted. Raw transcript data may exist for debugging for no more than seven days. Derived aggregate metrics can be retained for thirty days."
+    },
+    {
+      "author": "Alex Kim",
+      "role": "Engineering",
+      "timestamp": "2026-07-21T09:41:00-07:00",
+      "text": "I will update the implementation so raw text is temporary and the analytics table only stores derived values."
+    }
+  ]
+}
+
